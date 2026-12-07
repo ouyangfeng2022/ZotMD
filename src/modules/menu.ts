@@ -1,17 +1,14 @@
-/**
- * Item context menu entry.
- *
- * Uses `ztoolkit.Menu`, which inserts a plain XUL element into
- * `#zotero-itemmenu`. `Zotero.MenuManager` would be the forward-looking choice,
- * but it only exists from Zotero 8 on and this plugin declares Zotero 7 support.
- */
+/** Item context menu entry, using XUL to retain Zotero 7 compatibility. */
 
 import { getString } from "../utils/locale";
 import { runOcrForItems } from "./ocrTask";
 
 export const ITEM_MENU_ID = "zotmd-itemmenu-ocr";
 
+const menuCleanup = new WeakMap<Window, () => void>();
+
 export function registerItemMenu(win: _ZoteroTypes.MainWindow): void {
+  if (menuCleanup.has(win)) return;
   const popup = win.document.querySelector(
     "#zotero-itemmenu",
   ) as XUL.MenuPopup | null;
@@ -19,20 +16,35 @@ export function registerItemMenu(win: _ZoteroTypes.MainWindow): void {
     ztoolkit.log("Item context menu popup not found; skipping registration");
     return;
   }
-  ztoolkit.Menu.register(popup, {
-    tag: "menuitem",
-    id: ITEM_MENU_ID,
-    label: getString("menuitem-ocr"),
-    icon: `chrome://${addon.data.config.addonRef}/content/icons/favicon@0.5x.png`,
-    commandListener: () => {
-      void onOcrCommand();
-    },
-    isDisabled: () => !hasRunnableSelection(),
+  const menuItem = win.document.createXULElement("menuitem");
+  menuItem.id = ITEM_MENU_ID;
+  menuItem.setAttribute("label", getString("menuitem-ocr"));
+  if (!Zotero.isMac) menuItem.classList.add("menuitem-iconic");
+  menuItem.setAttribute(
+    "style",
+    `list-style-image: url(chrome://${addon.data.config.addonRef}/content/icons/favicon@0.5x.png)`,
+  );
+  const updateDisabled = (event: Event) => {
+    if (event.target !== popup) return;
+    if (hasRunnableSelection()) menuItem.removeAttribute("disabled");
+    else menuItem.setAttribute("disabled", "true");
+  };
+  const runCommand = () => {
+    void onOcrCommand();
+  };
+  popup.addEventListener("popupshowing", updateDisabled);
+  menuItem.addEventListener("command", runCommand);
+  popup.appendChild(menuItem);
+  menuCleanup.set(win, () => {
+    popup.removeEventListener("popupshowing", updateDisabled);
+    menuItem.removeEventListener("command", runCommand);
+    menuItem.remove();
   });
 }
 
 export function unregisterItemMenu(win: Window): void {
-  win.document.querySelector(`#${ITEM_MENU_ID}`)?.remove();
+  menuCleanup.get(win)?.();
+  menuCleanup.delete(win);
 }
 
 async function onOcrCommand(): Promise<void> {

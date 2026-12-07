@@ -27,6 +27,23 @@ describe("startup", function () {
     assert.match(menuItem!.getAttribute("label") ?? "", /MinerU/);
   });
 
+  it("keeps a single menu entry and removes it on unload", function () {
+    const { ITEM_MENU_ID, registerItemMenu, unregisterItemMenu } =
+      plugin().api.menu;
+    const win = Zotero.getMainWindow();
+    const selector = `#${ITEM_MENU_ID}`;
+    registerItemMenu(win);
+    assert.lengthOf(win.document.querySelectorAll(selector), 1);
+    try {
+      unregisterItemMenu(win);
+      unregisterItemMenu(win);
+      assert.isNull(win.document.querySelector(selector));
+    } finally {
+      registerItemMenu(win);
+    }
+    assert.lengthOf(win.document.querySelectorAll(selector), 1);
+  });
+
   it("should register the preferences pane", function () {
     const panes = Zotero.PreferencePanes.pluginPanes.filter(
       (pane: any) => pane.pluginID === config.addonID,
