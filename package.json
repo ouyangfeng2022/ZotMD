@@ -1,7 +1,7 @@
 {
   "name": "zotmd",
   "type": "module",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "OCR PDFs (and other documents) with MinerU and store the result as a Markdown child attachment.",
   "config": {
     "addonName": "ZotMD",
