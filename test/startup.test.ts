@@ -7,6 +7,16 @@ function plugin(): any {
 }
 
 describe("startup", function () {
+  it("is accepted by the running Zotero addon manager", async function () {
+    const { AddonManager } = ChromeUtils.importESModule(
+      "resource://gre/modules/AddonManager.sys.mjs",
+    );
+    const addon = await AddonManager.getAddonByID(config.addonID);
+    assert.isNotNull(addon, "ZotMD must be installed in the test profile");
+    assert.isTrue(addon.isCompatible, "ZotMD must support this Zotero version");
+    assert.isFalse(addon.appDisabled);
+  });
+
   it("should have plugin instance defined", function () {
     assert.isNotEmpty(plugin());
   });

@@ -1,5 +1,15 @@
 # 开发与测试
 
+## Zotero 11 兼容补丁
+
+v0.3.2 将插件兼容上限从 `10.*` 调整为 `11.*`，保留 `6.999` 下限，不修改 OCR 流程或依赖。
+
+- 本机安装版本为 Zotero 10.0.11（BuildID 20261216210303），独立 `.scaffold/test/profile` 和 `.scaffold/test/data` 中的集成测试 40/40 通过，包括新增的真实 AddonManager 兼容性检查。
+- Zotero 11 的依据为此次任务提供的外部 Linux GUI 测试报告：11.0 stable（BuildID 20261221185745），v0.3.1 安装包仅调整兼容上限后，AddonManager 接受安装，菜单及窗口生命周期等测试 41/41 通过。本机未安装或复跑 Zotero 11，不将该报告计作本机测试。
+- 本机测试未配置真实 MinerU Token，也未调用真实 MinerU 服务；不覆盖真实 OCR 服务端到端行为。
+
+Windows 测试时可在当前进程设置 `ZOTERO_PLUGIN_KILL_COMMAND=cmd /c exit 0`，避免脚手架默认的全局 `taskkill` 关闭用户实例。仅关闭测试 profile 对应的进程。测试后应重新运行生产构建，再分发 XPI。
+
 ### 安装依赖（重要）
 
 如果你的用户级 `~/.npmrc` 里设置了 `allow-scripts`，npm 11.17 会在准备 git 依赖时挂掉：

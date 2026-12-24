@@ -20,7 +20,7 @@
 
 ## 环境要求
 
-- Zotero 7 及以上。插件清单兼容范围为 6.999–10.\*；现有项目记录在 Zotero 10.0.3 上通过实测。
+- Zotero 7–11。插件清单兼容范围为 6.999–11.\*；本机 Zotero 10.0.11 集成测试通过，Zotero 11 验证范围见 [开发文档](docs/DEVELOPMENT.md#zotero-11-兼容补丁)。
 - [MinerU API Token](https://mineru.net/apiManage)。
 - 从源码构建需要 Node.js 22.8.0 或更高版本和 npm。
 
